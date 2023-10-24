@@ -24,10 +24,6 @@ INSTANCE_ID=$(aws ec2 run-instances \
   --query 'Instances[0].InstanceId' \
   --output text)
 aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
-aws ssm start-session --target $INSTANCE_ID
-$ sudo -i
-<...>
-aws ec2 terminate-instances --instance-ids $INSTANCE_ID
 ```
 
 ## arm64
@@ -54,8 +50,16 @@ INSTANCE_ID=$(aws ec2 run-instances \
   --query 'Instances[0].InstanceId' \
   --output text)
 aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
+```
+
+## Connecting to the instance
+```
 aws ssm start-session --target $INSTANCE_ID
 $ sudo -i
 <...>
+```
+
+## Cleanup
+```
 aws ec2 terminate-instances --instance-ids $INSTANCE_ID
 ```
