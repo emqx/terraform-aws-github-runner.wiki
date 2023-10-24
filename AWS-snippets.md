@@ -1,6 +1,6 @@
 # Spin up test runner instance
 
-## x64
+## amd64
 ```
 AMI_ID=$(aws ec2 describe-images \
   --filters 'Name=name,Values=github-runner-amd64-*' \
