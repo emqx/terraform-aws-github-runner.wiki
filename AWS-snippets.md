@@ -17,6 +17,7 @@ SECURITY_GROUP_ID=$(aws ec2 describe-security-groups \
 INSTANCE_ID=$(aws ec2 run-instances \
   --image-id $AMI_ID \
   --instance-type m5.large \
+  --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":30,"VolumeType":"gp3","DeleteOnTermination":true}}]' \
   --count 1 \
   --subnet-id $SUBNET_ID \
   --security-group-ids $SECURITY_GROUP_ID \
@@ -43,6 +44,7 @@ SECURITY_GROUP_ID=$(aws ec2 describe-security-groups \
 INSTANCE_ID=$(aws ec2 run-instances \
   --image-id $AMI_ID \
   --instance-type m6g.large \
+  --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":30,"VolumeType":"gp3","DeleteOnTermination":true}}]' \
   --count 1 \
   --subnet-id $SUBNET_ID \
   --security-group-ids $SECURITY_GROUP_ID \
