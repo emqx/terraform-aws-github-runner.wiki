@@ -23,7 +23,15 @@ INSTANCE_ID=$(aws ec2 run-instances \
   --security-group-ids $SECURITY_GROUP_ID \
   --iam-instance-profile Name=ci-linux-x64-runner-profile \
   --query 'Instances[0].InstanceId' \
-  --output text)
+  --output text \
+  --user-data '#!/bin/bash
+mkfs.xfs -f -L data /dev/nvme1n1
+mkdir -p /data
+mount -L data /data
+mkdir -p /data/docker
+chown -R root:docker /data/docker
+systemctl restart docker.service'
+)
 aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
 ```
 
@@ -50,7 +58,15 @@ INSTANCE_ID=$(aws ec2 run-instances \
   --security-group-ids $SECURITY_GROUP_ID \
   --iam-instance-profile Name=ci-linux-arm64-runner-profile \
   --query 'Instances[0].InstanceId' \
-  --output text)
+  --output text \
+  --user-data '#!/bin/bash
+mkfs.xfs -f -L data /dev/nvme1n1
+mkdir -p /data
+mount -L data /data
+mkdir -p /data/docker
+chown -R root:docker /data/docker
+systemctl restart docker.service'
+)
 aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
 ```
 
