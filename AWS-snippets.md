@@ -1,4 +1,4 @@
-# Spin up instance in the same VPC based on latest runnner's AMI
+# Spin up test runner instance
 
 ## x64
 ```
