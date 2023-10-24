@@ -1,0 +1,43 @@
+# Spin up instance in the same VPC based on latest runnner's AMI
+
+## x64
+```
+AMI_ID=$(aws ec2 describe-images --filters 'Name=name,Values=github-runner-amd64-*' --query 'sort_by(Images, &CreationDate)[0].ImageId' --output text)
+SUBNET_ID=$(aws ec2 describe-subnets --filters 'Name=tag:Env,Values=ci' 'Name=mapPublicIpOnLaunch,Values=true' --query 'Subnets[0].SubnetId' --output text)
+SECURITY_GROUP_ID=$(aws ec2 describe-security-groups --filters 'Name=tag:Name,Values=ci-linux-x64-action-runner' --query 'SecurityGroups[0].GroupId' --output text)
+INSTANCE_ID=$(aws ec2 run-instances \
+  --image-id $AMI_ID \
+  --instance-type m5.large \
+  --count 1 \
+  --subnet-id $SUBNET_ID \
+  --security-group-ids $SECURITY_GROUP_ID \
+  --iam-instance-profile Name=ci-linux-x64-runner-profile \
+  --query 'Instances[0].InstanceId' \
+  --output text)
+aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
+aws ssm start-session --target $INSTANCE_ID
+$ sudo -i
+<...>
+aws ec2 terminate-instances --instance-ids $INSTANCE_ID
+```
+
+## arm64
+```
+AMI_ID=$(aws ec2 describe-images --filters 'Name=name,Values=github-runner-arm64-*' --query 'sort_by(Images, &CreationDate)[0].ImageId' --output text)
+SUBNET_ID=$(aws ec2 describe-subnets --filters 'Name=tag:Env,Values=ci' 'Name=mapPublicIpOnLaunch,Values=true' --query 'Subnets[0].SubnetId' --output text)
+SECURITY_GROUP_ID=$(aws ec2 describe-security-groups --filters 'Name=tag:Name,Values=ci-linux-arm64-action-runner' --query 'SecurityGroups[0].GroupId' --output text)
+INSTANCE_ID=$(aws ec2 run-instances \
+  --image-id $AMI_ID \
+  --instance-type m6g.large \
+  --count 1 \
+  --subnet-id $SUBNET_ID \
+  --security-group-ids $SECURITY_GROUP_ID \
+  --iam-instance-profile Name=ci-linux-arm64-runner-profile \
+  --query 'Instances[0].InstanceId' \
+  --output text)
+aws ec2 wait instance-status-ok --instance-ids $INSTANCE_ID
+aws ssm start-session --target $INSTANCE_ID
+$ sudo -i
+<...>
+aws ec2 terminate-instances --instance-ids $INSTANCE_ID
+```
