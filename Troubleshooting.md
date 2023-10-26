@@ -1,3 +1,24 @@
+# Keep ephemeral runner instance up after the job has finished
+
+In short: adding `ghr:keep => true` tag on an instance will prevent the automatic shutdown and cleanup. But don't forget to cleanup.
+
+First step is to get instance id from the "Set up job" section of the workflow run. You should see `Runner name: 'ci_i-015b44c96190c0188'` line, and instance id in this case is `i-015b44c96190c0188`.
+You will also need a [Session Manager AWS CLI plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) to connect to instance.
+
+```
+export instance_id=i-015b44c96190c0188
+aws ec2 create-tags --resources $instance_id --tags 'Key=ghr:keep,Value=true'
+aws ssm start-session --target $instance_id
+Starting session with SessionId: <user>-<id>
+$ sudo -i
+root@ip-<...>:~#
+<...>
+root@ip-<...>:~# ^D
+Exiting session with sessionId: <user>-<id>.
+
+aws ec2 terminate-instances --instance-ids $instance_id
+```
+
 # Spin up test runner instance
 
 ## amd64
